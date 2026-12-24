@@ -1,6 +1,5 @@
 #pragma once
-#include <juce_audio_processors/juce_audio_processors.h>
-#include <juce_dsp/juce_dsp.h>
+#include <JuceHeader.h>
 
 class StageForgeAudioProcessor : public juce::AudioProcessor
 {
@@ -10,7 +9,9 @@ public:
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
+    bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
@@ -19,6 +20,7 @@ public:
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 3.0; }
+
     int getNumPrograms() override { return 4; }
     int getCurrentProgram() override { return currentProgram; }
     void setCurrentProgram(int index) override;
@@ -33,17 +35,18 @@ public:
 
 private:
     using Filter = juce::dsp::IIR::Filter<float>;
-    juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>,
-        juce::dsp::IIR::Coefficients<float>> lowCut, lowShelf, midPeak, highShelf, highCut;
+    using Coeffs = juce::dsp::IIR::Coefficients<float>;
+    juce::dsp::ProcessorDuplicator<Filter, Coeffs> lowShelf, midPeak, highShelf;
     juce::dsp::Chorus<float> chorus;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delay { 192000 };
     juce::dsp::Reverb reverb;
-    juce::AudioBuffer<float> delayBuffer;
+
     double currentSampleRate = 44100.0;
     float gateEnvelope = 0.0f;
     int currentProgram = 0;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    float processAmpSample(float x, float gain, int channel, int mode, float drive) noexcept;
+    float processAmpSample(float x, float gain, int mode, float drive) noexcept;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(StageForgeAudioProcessor)
 };
