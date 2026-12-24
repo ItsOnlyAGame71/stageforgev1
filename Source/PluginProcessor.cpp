@@ -36,7 +36,7 @@ namespace
         addFloat("middle", "Middle", 0.0f, 10.0f, 5.0f);
         addFloat("treble", "Treble", 0.0f, 10.0f, 5.5f);
         addFloat("presence", "Presence", 0.0f, 10.0f, 5.5f);
-        addFloat("master", "Master", 0.0f, 1.0f, 0.7f);
+        addFloat("master", "Master", 0.0f, 10.0f, 0.7f);
         addFloat("gate", "Gate", 0.0f, 1.0f, 0.18f);
         addFloat("overdrive", "Overdrive", 0.0f, 1.0f, 0.15f);
         addFloat("delay", "Delay", 0.0f, 1.0f, 0.12f);
@@ -105,15 +105,14 @@ void StageForgeAudioProcessor::releaseResources() {}
 float StageForgeAudioProcessor::processAmpSample(float x, float gain, int mode, float drive) noexcept
 {
     const float pre = x * (1.0f + drive * 5.0f) * (0.8f + gain * 1.2f);
-    if (mode == 0) // LEAD - modern high gain
+    if (mode == 0)
     {
         const float a = std::tanh(pre * 2.2f);
         return std::tanh(a * 1.75f);
     }
-    if (mode == 1) // CRUNCH
+    if (mode == 1)
         return std::tanh(pre * 1.35f) * 0.92f;
 
-    // CLEAN
     return std::tanh(pre * 0.82f) * 0.9f;
 }
 
@@ -223,22 +222,22 @@ void StageForgeAudioProcessor::loadFactoryPreset(int index)
             p->setValueNotifyingHost(p->convertTo0to1(value));
     };
 
-    if (index == 0) { // Paradigm
+    if (index == 0) {
         set("channel", 0); set("gain", 7.4f); set("bass", 4.2f); set("middle", 5.8f);
         set("treble", 6.2f); set("presence", 6.0f); set("master", 0.72f);
         set("gate", 0.30f); set("overdrive", 0.22f); set("delay", 0.16f);
         set("chorus", 0.0f); set("reverb", 0.10f); set("cab", 0.85f);
-    } else if (index == 1) { // The Stage
+    } else if (index == 1) {
         set("channel", 1); set("gain", 5.7f); set("bass", 5.0f); set("middle", 6.2f);
         set("treble", 5.8f); set("presence", 5.4f); set("master", 0.72f);
         set("gate", 0.12f); set("overdrive", 0.12f); set("delay", 0.08f);
         set("chorus", 0.0f); set("reverb", 0.14f); set("cab", 0.90f);
-    } else if (index == 2) { // Angels
+    } else if (index == 2) {
         set("channel", 0); set("gain", 6.6f); set("bass", 4.8f); set("middle", 6.8f);
         set("treble", 5.8f); set("presence", 5.2f); set("master", 0.68f);
         set("gate", 0.20f); set("overdrive", 0.12f); set("delay", 0.32f);
         set("chorus", 0.05f); set("reverb", 0.22f); set("cab", 0.85f);
-    } else { // Cosmic Clean
+    } else {
         set("channel", 2); set("gain", 2.2f); set("bass", 5.4f); set("middle", 5.0f);
         set("treble", 6.4f); set("presence", 6.0f); set("master", 0.78f);
         set("gate", 0.04f); set("overdrive", 0.0f); set("delay", 0.18f);
